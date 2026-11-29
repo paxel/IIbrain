@@ -12,7 +12,7 @@ name = "iibrain_core"
 
 [dependencies]
 # The index: SQLite with its full-text search, built in.
-rusqlite = { version = "0.38", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # The frontmatter of a Note, with the keys other tools wrote kept.
@@ -22,12 +22,11 @@ chrono = { version = "0.4", default-features = false, features = ["std", "clock"
 # Photos and scanned pages, decoded for the text recognition.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
 # Text in photos (ADR 0007), as Old Brain Fix reads it: RustO without its
-# UniFFI bindings, and rten, rten-tensor and ndarray at RustO's own
-# versions to load the bundled models from bytes.
-rusto-rs = { version = "0.3.2", default-features = false }
-rten = { version = "0.27.0", default-features = false, features = ["rten_format"] }
-rten-tensor = "0.27.0"
-ndarray = { version = "0.16.1", default-features = false }
+# UniFFI bindings, and rten and rten-tensor to run the bundled models
+# from bytes for it (RustO 0.4 no longer brings rten or ndarray itself).
+rusto-rs = { version = "0.4.1", default-features = false }
+rten = { version = "0.28.0", default-features = false, features = ["rten_format"] }
+rten-tensor = "0.28.0"
 # The page behind a link, fetched by the Device itself, and later the
 # Model's endpoint. TLS by rustls with its bundled roots, on the phone too.
 ureq = { version = "3", features = ["json"] }

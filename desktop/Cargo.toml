@@ -32,9 +32,9 @@ indexing_slicing = "deny"
 # RustO is far too slow unoptimised, also in `cargo test`.
 [profile.dev.package.rusto-rs]
 opt-level = 3
-[profile.dev.package.clipper2-rust]
+[profile.dev.package.rusto-core]
 opt-level = 3
-[profile.dev.package.ndarray]
+[profile.dev.package.rusto-nn]
 opt-level = 3
 [profile.dev.package.rten]
 opt-level = 3

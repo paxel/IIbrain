@@ -24,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When two devices changed the same Note, see both versions side by side and keep one or merge them.
 - English and German.
 
+### Internal
+- Flutter 3.50.1, with Material from the new material_ui 1.11.1; the other packages to their newest compatible releases ([brain-1000](https://github.com/paxel/IIbrain/issues/31)).
+- Desktop: egui, eframe and egui_kittest 0.35 → 0.37.0, rusqlite 0.38 → 0.43.0, rusto-rs 0.3.2 → 0.4.1, rten 0.27 → 0.28.0, rfd 0.17 → 0.18.0, ndarray removed, and the indirect crates to their newest compatible releases ([brain-1000](https://github.com/paxel/IIbrain/issues/31)).
+
 ---
 
 Historical changes have been moved to [OLDER_CHANGES.md](OLDER_CHANGES.md).
