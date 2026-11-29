@@ -17,6 +17,7 @@ dependencies:
   intl: any
   # The call into the core's shared library (docs/adr/0011).
   ffi: ^2.1.3
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

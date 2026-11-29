@@ -1,7 +1,7 @@
 // The phone app on the core: opening the Brain, capturing text, filing
 // by hand, searching (#22).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

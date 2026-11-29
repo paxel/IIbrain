@@ -5,6 +5,8 @@ analyzer:
     - build/**
     - android/**
     - desktop/**
+    # flutter gen-l10n's template still names the delegates Flutter 3.50 deprecates.
+    - lib/l10n/app_localizations.dart
   # Strict typing: no implicit downcasts from dynamic, no raw generic
   # types, no inference that falls back to dynamic.
   language:
