@@ -18,21 +18,22 @@ path = "src/bin/iibrain.rs"
 [dependencies]
 iibrain-core = { path = "../iibrain-core", version = "0.1.0" }
 iibrain-l10n = { path = "../iibrain-l10n", version = "0.1.0" }
-eframe = "0.35"
-egui = "0.35"
+eframe = "0.37"
+# The emoji fonts egui bundled by default before 0.37.
+egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
 # Where the Device keeps its own files.
 directories = "6"
 # The system's language, for English or German.
 sys-locale = "0.3"
 # The system's own dialog to pick the Brain's folder.
-rfd = "0.17"
+rfd = "0.18"
 
 [build-dependencies]
 iibrain-l10n = { path = "../iibrain-l10n", version = "0.1.0" }
 
 [dev-dependencies]
 iibrain-testing = { path = "../iibrain-testing" }
-egui_kittest = "0.35"
+egui_kittest = "0.37"
 tempfile = "3.10"
 
 [lints]

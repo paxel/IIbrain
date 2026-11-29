@@ -5,9 +5,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use ndarray::ArrayD;
 use rten_tensor::prelude::*;
-use rusto::engine::{EngineError, InferenceSession};
+use rusto::ArrayD;
+use rusto::engine::{CoreError, InferenceSession};
 
 use crate::brain::Brain;
 use crate::error::Result;
@@ -189,21 +189,27 @@ fn picture_engine() -> Option<rusto::RustO> {
     let detection = ModelSession::new(DETECTION.to_vec(), None)?;
     let characters = CHARACTERS.lines().map(String::from).collect();
     let recognition = ModelSession::new(RECOGNITION.to_vec(), Some(characters))?;
-    // The PP-OCRv6 settings; the paths are not read, the sessions hold
-    // the models.
-    let config = rusto::InitializeConfig::ppv6("det.rten", "rec.rten", "dict.txt");
+    // The PP-OCRv6 settings; the model paths are not read, the sessions
+    // hold the models. No dictionary file: RustO 0.4 would read it, the
+    // recognition session holds the characters. The detection's side,
+    // score mode and recognition batch as RustO 0.3.2 read with them, so
+    // a picture reads as before.
+    let mut config = rusto::InitializeConfig::ppv6("det.rten", "rec.rten", "dict.txt");
+    config.rec.rec_keys_path = None;
+    config.det.limit_side_len = 736;
+    config.det.score_mode = "fast".to_string();
+    config.rec.rec_batch_num = 6;
     rusto::RustO::with_custom_engines(config, detection, recognition).ok()
 }
 
 /// How RustO reads: the text laid out as on the picture, and a box kept
 /// from a probability of 0.3 instead of 0.6, so the lines of a curved
-/// page are not dropped. The threshold is the top-level `postprocess`;
-/// RustO 0.3.2 ignores `detection.postprocess`
-/// (https://github.com/byrizki/rusto-rs/issues/21).
+/// page are not dropped. The threshold is RustO 0.4's `post_detection`,
+/// where 0.3.2's top-level `postprocess` went.
 pub fn picture_options() -> rusto::OcrRunOptions {
     rusto::OcrRunOptions {
         output: rusto::OutputGranularity::Spatial,
-        postprocess: Some(rusto::PostprocessRunOptions {
+        post_detection: Some(rusto::PostDetectionOptions {
             box_threshold: Some(0.3),
             ..Default::default()
         }),
@@ -227,7 +233,7 @@ impl ModelSession {
 }
 
 impl InferenceSession for ModelSession {
-    fn run(&mut self, input: ArrayD<f32>) -> std::result::Result<ArrayD<f32>, EngineError> {
+    fn run(&mut self, input: ArrayD<f32>) -> std::result::Result<ArrayD<f32>, CoreError> {
         let shape = input.shape().to_vec();
         let tensor = rten_tensor::Tensor::<f32>::from_data(
             &shape,
@@ -237,36 +243,36 @@ impl InferenceSession for ModelSession {
             .model
             .input_ids()
             .first()
-            .ok_or_else(|| EngineError::OutputError("Model has no inputs".into()))?;
-        let outputs = self.model.run(
-            vec![(input_id, tensor.view().into())],
-            self.model.output_ids(),
-            None,
-        )?;
+            .ok_or_else(|| CoreError::Model("Model has no inputs".into()))?;
+        let outputs = self
+            .model
+            .run(
+                vec![(input_id, tensor.view().into())],
+                self.model.output_ids(),
+                None,
+            )
+            .map_err(|e| CoreError::Model(e.to_string()))?;
         match outputs.first() {
-            Some(rten::Value::FloatTensor(output)) => Ok(ArrayD::from_shape_vec(
-                output.shape().to_vec(),
-                output.iter().copied().collect(),
-            )?),
-            Some(_) => Err(EngineError::OutputError(
-                "Unsupported output tensor type".into(),
-            )),
-            None => Err(EngineError::OutputError("Model produced no outputs".into())),
+            Some(rten::Value::FloatTensor(output)) => {
+                ArrayD::from_shape_vec(output.shape().to_vec(), output.iter().copied().collect())
+            }
+            Some(_) => Err(CoreError::Model("Unsupported output tensor type".into())),
+            None => Err(CoreError::Model("Model produced no outputs".into())),
         }
     }
 
     fn run_all(
         &mut self,
         _input: ArrayD<f32>,
-    ) -> std::result::Result<HashMap<String, ArrayD<f32>>, EngineError> {
-        Err(EngineError::Engine("not used for text".into()))
+    ) -> std::result::Result<HashMap<String, ArrayD<f32>>, CoreError> {
+        Err(CoreError::Model("not used for text".into()))
     }
 
     fn run_with_inputs(
         &mut self,
         _inputs: HashMap<String, ArrayD<f32>>,
-    ) -> std::result::Result<HashMap<String, ArrayD<f32>>, EngineError> {
-        Err(EngineError::Engine("not used for text".into()))
+    ) -> std::result::Result<HashMap<String, ArrayD<f32>>, CoreError> {
+        Err(CoreError::Model("not used for text".into()))
     }
 
     fn get_character_list(&self, key: &str) -> Option<Vec<String>> {

@@ -1,7 +1,7 @@
 // What only the phone captures: the camera, files, what other apps
 // share, and Print Capture; and sharing a Note out (#23, #24).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iibrain/src/app.dart';
 import 'package:iibrain/src/phone.dart';

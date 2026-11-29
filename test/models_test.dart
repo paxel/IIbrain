@@ -1,7 +1,7 @@
 // Models, Private marks, Proposals, asking, Saved Answers and Conflicts
 // on the phone (#26).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iibrain/src/core/core.dart';
 
